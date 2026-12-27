@@ -4,3 +4,4 @@ pub mod dns;
 pub mod resolver;
 pub mod checks;
 pub mod fixture;
+pub mod render;
