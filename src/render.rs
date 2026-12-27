@@ -184,9 +184,8 @@ mod tests {
     use crate::fixture::Zone;
 
     fn sample_report() -> Report {
-        let zone = Zone::new()
-            .with("ex.com", "v=spf1 mx +all")
-            .with("_dmarc.ex.com", "v=DMARC1; p=none; rua=mailto:d@ex.com");
+        let zone =
+            Zone::new().with("ex.com", "v=spf1 mx +all").with("_dmarc.ex.com", "v=DMARC1; p=none; rua=mailto:d@ex.com");
         let mut r = check_domain(&zone, "ex.com", &["s1".to_string()], false);
         r.resolver = "127.0.0.1:53".into();
         r
@@ -196,16 +195,23 @@ mod tests {
     fn the_text_report_shows_each_record_each_finding_and_the_verdict() {
         let text = render_text(&sample_report());
         assert!(text.starts_with("Email authentication for ex.com\nResolver: 127.0.0.1:53\n"));
-        assert!(text.contains("\nSPF     ex.com\n  status   found\n  record   v=spf1 mx +all\n  PROBLEM  spf_pass_all: "));
+        assert!(
+            text.contains("\nSPF     ex.com\n  status   found\n  record   v=spf1 mx +all\n  PROBLEM  spf_pass_all: ")
+        );
         assert!(text.contains("\nDMARC   _dmarc.ex.com\n  status   found, policy none\n"));
         assert!(text.contains("  PROBLEM  dmarc_policy_none: "));
-        assert!(text.contains("\nDKIM    s1._domainkey.ex.com (selector s1)\n  status   missing\n  PROBLEM  dkim_missing: "));
+        assert!(
+            text.contains(
+                "\nDKIM    s1._domainkey.ex.com (selector s1)\n  status   missing\n  PROBLEM  dkim_missing: "
+            )
+        );
         assert!(text.ends_with("\nResult: FAIL (3 problems, 0 warnings)\n"));
     }
 
     #[test]
     fn a_passing_text_report_says_so_and_explains_how_to_check_dkim() {
-        let zone = Zone::new().with("ex.com", "v=spf1 -all").with("_dmarc.ex.com", "v=DMARC1; p=reject; rua=mailto:d@ex.com");
+        let zone =
+            Zone::new().with("ex.com", "v=spf1 -all").with("_dmarc.ex.com", "v=DMARC1; p=reject; rua=mailto:d@ex.com");
         let text = render_text(&check_domain(&zone, "ex.com", &[], false));
         assert!(!text.contains("Resolver:"));
         assert!(text.contains("  ok       no problems found\n"));
@@ -257,7 +263,9 @@ mod tests {
         // Empty selector and policy fields are left out rather than printed as "".
         assert!(root["spf"].get("selector").is_none() && root["spf"].get("policy").is_none());
         // Fields keep the documented order, indented two spaces per level.
-        assert!(json.starts_with("{\n  \"domain\": \"ex.com\",\n  \"resolver\": \"127.0.0.1:53\",\n  \"ok\": false,\n"));
+        assert!(
+            json.starts_with("{\n  \"domain\": \"ex.com\",\n  \"resolver\": \"127.0.0.1:53\",\n  \"ok\": false,\n")
+        );
         assert!(json.contains("\n  \"spf\": {\n    \"name\": \"ex.com\",\n    \"status\": \"found\",\n    \"records\": [\n      \"v=spf1 mx +all\"\n    ],\n    \"findings\": [\n      {\n        \"severity\": \"problem\",\n"));
     }
 

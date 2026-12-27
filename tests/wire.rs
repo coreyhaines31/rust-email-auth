@@ -59,10 +59,9 @@ fn a_tcp_connection_closed_before_answering_is_a_lookup_error() {
 
 #[test]
 fn servfail_and_refused_are_lookup_errors_nxdomain_is_an_empty_answer() {
-    for (mode, want) in [
-        (Mode::ServFail, "the resolver answered SERVFAIL"),
-        (Mode::Refused, "the resolver refused the query"),
-    ] {
+    for (mode, want) in
+        [(Mode::ServFail, "the resolver answered SERVFAIL"), (Mode::Refused, "the resolver refused the query")]
+    {
         let sock = bind_udp();
         let addr = sock.local_addr().unwrap();
         let server = serve_udp(sock, stub_zone(), mode, 1);

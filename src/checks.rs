@@ -87,11 +87,7 @@ impl Check {
     fn failed(name: &str, e: &LookupError) -> Self {
         let mut c = Check::missing(name);
         c.status = Status::Error;
-        c.add(
-            Severity::Error,
-            "lookup_failed",
-            format!("Could not look up TXT records at {}: {}.", e.name, e.reason),
-        );
+        c.add(Severity::Error, "lookup_failed", format!("Could not look up TXT records at {}: {}.", e.name, e.reason));
         c
     }
 
@@ -446,7 +442,9 @@ pub fn check_dkim(dns: &dyn Txt, domain: &str, selector: &str) -> Check {
         c.add(
             Severity::Problem,
             "dkim_missing",
-            format!("No DKIM key for selector '{selector}' at {name}{other}. Mail signed with this selector fails DKIM."),
+            format!(
+                "No DKIM key for selector '{selector}' at {name}{other}. Mail signed with this selector fails DKIM."
+            ),
         );
         return c;
     }
@@ -679,7 +677,9 @@ mod tests {
         assert!(r.dmarc.codes(Problem).is_empty());
         assert_eq!(r.dmarc.codes(Warning), ["dmarc_subdomain_none", "dmarc_partial_pct", "dmarc_no_rua"]);
         // pct=100 and a pct that isn't a number aren't partial.
-        for rec in ["v=DMARC1; p=reject; pct=100; rua=mailto:d@ex.com", "v=DMARC1; p=reject; pct=x; rua=mailto:d@ex.com"] {
+        for rec in
+            ["v=DMARC1; p=reject; pct=100; rua=mailto:d@ex.com", "v=DMARC1; p=reject; pct=x; rua=mailto:d@ex.com"]
+        {
             assert!(run(with_dmarc(rec), "ex.com", &[]).dmarc.findings.is_empty(), "{rec}");
         }
     }

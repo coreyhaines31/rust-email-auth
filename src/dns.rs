@@ -203,10 +203,7 @@ mod tests {
     /// `parts` as bytes, ignoring spaces, so packets can be written in readable groups.
     fn hex(parts: &[&str]) -> Vec<u8> {
         let s: String = parts.concat().chars().filter(|c| !c.is_whitespace()).collect();
-        (0..s.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
-            .collect()
+        (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
     }
 
     /// A response to query 0xBEEF for `s1._domainkey.ex.com` TXT, as a recursive resolver sends
@@ -261,8 +258,7 @@ mod tests {
     fn nxdomain_and_nodata_both_mean_no_records_and_only_nxdomain_says_the_name_is_absent() {
         let nx = decode_answer(9, &hex(&["0009 8183 0001 0000 0000 0000 02 6578 03 636F6D 00 0010 0001"])).unwrap();
         assert!(nx.records.is_empty() && nx.nxdomain && nx.rcode == 3);
-        let nodata =
-            decode_answer(9, &hex(&["0009 8180 0001 0000 0000 0000 02 6578 03 636F6D 00 0010 0001"])).unwrap();
+        let nodata = decode_answer(9, &hex(&["0009 8180 0001 0000 0000 0000 02 6578 03 636F6D 00 0010 0001"])).unwrap();
         assert!(nodata.records.is_empty() && !nodata.nxdomain && nodata.rcode == 0);
     }
 
@@ -299,7 +295,10 @@ mod tests {
     fn bytes_outside_printable_ascii_are_shown_as_ddd() {
         let a = decode_answer(
             1,
-            &hex(&["0001 8180 0001 0001 0000 0000 02 6578 00 0010 0001", " C00C 0010 0001 0000003C 0005 04 41 00 5C FF"]),
+            &hex(&[
+                "0001 8180 0001 0001 0000 0000 02 6578 00 0010 0001",
+                " C00C 0010 0001 0000003C 0005 04 41 00 5C FF",
+            ]),
         )
         .unwrap();
         assert_eq!(a.records, ["A\\000\\092\\255"]);

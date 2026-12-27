@@ -94,10 +94,7 @@ pub fn parse_args<S: AsRef<str>>(argv: &[S]) -> Result<Command, Usage> {
         let mut value = |what: &str| -> Result<String, Usage> {
             match inline {
                 Some(v) => Ok(v.to_string()),
-                None => rest
-                    .next()
-                    .map(str::to_string)
-                    .ok_or_else(|| Usage(format!("{flag} needs a value ({what})"))),
+                None => rest.next().map(str::to_string).ok_or_else(|| Usage(format!("{flag} needs a value ({what})"))),
             }
         };
         match flag {
@@ -107,8 +104,9 @@ pub fn parse_args<S: AsRef<str>>(argv: &[S]) -> Result<Command, Usage> {
             "-r" | "--resolver" => args.resolver = Some(value("IP[:PORT]")?),
             "--timeout-ms" => {
                 let v = value("MS")?;
-                args.timeout_ms =
-                    v.parse().map_err(|_| Usage(format!("--timeout-ms '{v}' is not a whole number of milliseconds")))?;
+                args.timeout_ms = v
+                    .parse()
+                    .map_err(|_| Usage(format!("--timeout-ms '{v}' is not a whole number of milliseconds")))?;
             }
             "--json" | "--strict" if inline.is_some() => {
                 return Err(Usage(format!("{flag} takes no value")));
@@ -171,7 +169,8 @@ pub fn run(argv: &[String], resolv_conf: ResolvConf<'_>, out: &mut dyn Write, er
         Ok(Command::Help) => return write_or_fail(out, err, HELP),
         Ok(Command::Version) => return write_or_fail(out, err, &format!("{NAME} {VERSION}\n")),
         Err(Usage(msg)) => {
-            let _ = write!(err, "{NAME}: {msg}\n\nUsage: {NAME} [OPTIONS] DOMAIN\nFor more information, try '--help'.\n");
+            let _ =
+                write!(err, "{NAME}: {msg}\n\nUsage: {NAME} [OPTIONS] DOMAIN\nFor more information, try '--help'.\n");
             return 2;
         }
     };

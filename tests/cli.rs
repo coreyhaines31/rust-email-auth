@@ -60,7 +60,8 @@ fn a_clean_domain_exits_0_and_strict_fails_on_warnings() {
     assert_eq!(out.status.code(), Some(0));
     assert!(stdout(&out).ends_with("Result: PASS (0 problems, 0 warnings)\n"));
 
-    let warn = Zone::new().with("ex.com", "v=spf1 ?all").with("_dmarc.ex.com", "v=DMARC1; p=reject; rua=mailto:d@ex.com");
+    let warn =
+        Zone::new().with("ex.com", "v=spf1 ?all").with("_dmarc.ex.com", "v=DMARC1; p=reject; rua=mailto:d@ex.com");
     let (lax, _) = against(warn.clone(), 2, &["ex.com"]);
     assert_eq!(lax.status.code(), Some(0));
     let (strict, _) = against(warn, 2, &["ex.com", "--strict", "--json"]);
