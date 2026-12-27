@@ -1,3 +1,4 @@
 //! Checks a domain's SPF, DMARC and DKIM DNS records.
 
 pub mod dns;
+pub mod resolver;
