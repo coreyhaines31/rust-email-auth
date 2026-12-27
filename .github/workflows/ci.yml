@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Test
+        run: cargo test
+
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Smoke test the binary (no internet needed)
+        run: |
+          ./target/release/rust-email-auth --help
+          # Nothing listens on 127.0.0.1:9, so every lookup fails and the exit status is 2.
+          set +e
+          ./target/release/rust-email-auth example.com --resolver 127.0.0.1:9 --timeout-ms 200 --json
+          status=$?
+          set -e
+          test "$status" -eq 2
+
+  msrv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.85.1
+
+      - name: Test on the minimum supported Rust version
+        run: cargo test --locked
